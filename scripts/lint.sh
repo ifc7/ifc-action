@@ -206,7 +206,9 @@ main() {
   fi
   case "$lint_status" in
     0) ;;
-    2) error "A governance gate failed. See the job summary for the reasons." ; return 2 ;;
+    # A blocked gate exits 3, or 2 up to ifc v0.0.4. Later versions exit 2 for incorrect usage,
+    # which prints no report and so has already returned above.
+    2 | 3) error "A governance gate failed. See the job summary for the reasons." ; return "$lint_status" ;;
     *) error "'ifc lint' failed with exit code $lint_status." ; return "$lint_status" ;;
   esac
 }
