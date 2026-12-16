@@ -109,4 +109,4 @@ With `gate: ""` the action needs no token. It lints with the built-in ruleset, o
 3. Runs `ifc lint --json` with the flags from the inputs in `working-directory`. See `ifc lint --help` for what each flag does.
 4. Turns the report into annotations, the `passed` and `result` outputs and a job summary.
 
-The job fails with exit status 2 when a gate blocks, and 1 when an interface couldn't be linted (for example an owned interface without a `ref` while the hub's gates are on).
+The job fails with the exit status of `ifc lint`: 3 when a gate blocks (2 with `ifc` v0.0.4 or earlier), and another non-zero status when an interface couldn't be linted, such as 1 for an owned interface without a `ref` while the hub's gates are on. `ifc --help` lists them all.
