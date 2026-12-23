@@ -42,7 +42,7 @@ setup() {
   export GITHUB_REPOSITORY="ifc7/example"
   export STUB_LOG="$sandbox/calls"
   export STUB_LINT_RESULT="$lint_result"
-  export STUB_LINT_EXIT=2
+  export STUB_LINT_EXIT=3
   export STUB_OLD_CLI=""
   export IFC_EXCHANGE_RETRY_DELAY=0
   export ACTIONS_ID_TOKEN_REQUEST_URL="https://token.example/req?api-version=2.0"
@@ -111,7 +111,7 @@ test_case "a blocked push gate fails the job with annotations, outputs and a sum
 run
 calls="$(cat "$STUB_LOG")"
 summary="$(cat "$GITHUB_STEP_SUMMARY")"
-check "exits 2" [ "$status" -eq 2 ]
+check "exits 3" [ "$status" -eq 3 ]
 check "exchanges the GitHub OIDC token" contains "$calls" 'body={"token":"github-oidc-jwt","organization":"acme"}'
 check "runs ifc lint --gate push with the agent token" contains "$calls" "ifc lint --json --gate push | token=ifc_agt_access hub=https://ifc7.dev"
 check "annotates the error at its line" contains "$out" "::error file=api/v0.yaml,line=22,title=error operation-operationId::missing operationId (/paths/~1owners/get)"
@@ -129,6 +129,13 @@ check "summary heading names the gate" contains "$summary" "### ifc7 lint (gate:
 check "summary row" contains "$summary" "| rest-api | 74 | 1 error, 1 hint, 1 warn (1 waived) | release v1.0.0: 1 breaking | ❌ no-breaking: 1 breaking change(s) against v1.0.0<br>⚠️ score: score 74 is below the minimum 95<br>✅ new-errors |"
 check "summary row for the failed interface" contains "$summary" "| new-api | – | – | – | ❌ api/new.yaml is not an owned interface"
 check "summary says gates failed" contains "$summary" "**Gates failed.**"
+
+test_case "incorrect usage, which exits 2 without a report, is not reported as a gate"
+export STUB_LINT_RESULT="" STUB_LINT_EXIT=2
+run
+check "exits 2" [ "$status" -eq 2 ]
+check "reports unreadable result" contains "$out" "produced no readable result (exit code 2)"
+check "does not blame a gate" not_contains "$out" "A governance gate failed."
 
 test_case "inputs map to ifc lint flags"
 export INPUT_GATE="release" INPUT_RELEASE_VERSION="2.0.0" INPUT_BASELINE="old.yaml" INPUT_BASELINE_VERSION="1.4.0"
