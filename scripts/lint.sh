@@ -59,7 +59,10 @@ require_cli() {
     error "The ifc CLI is not installed."
     return 1
   fi
-  if ! ifc lint --help 2>&1 | grep -q -- '--gate'; then
+  # Read all the help before matching: piped into grep -q, ifc can die of SIGPIPE and fail the
+  # pipeline even though the flag is there.
+  local help_text
+  if ! help_text="$(ifc lint --help 2>&1)" || [[ "$help_text" != *--gate* ]]; then
     error "The installed ifc CLI does not support governance gates ('ifc lint --gate'). Set 'ifc-version' to a release that does."
     return 1
   fi

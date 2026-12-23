@@ -35,7 +35,10 @@ require_cli() {
     error "The ifc CLI is not installed."
     return 1
   fi
-  if ! ifc push --help 2>&1 | grep -q -- '--json'; then
+  # Read all the help before matching: piped into grep -q, ifc can die of SIGPIPE and fail the
+  # pipeline even though the flag is there.
+  local help_text
+  if ! help_text="$(ifc push --help 2>&1)" || [[ "$help_text" != *--json* ]]; then
     error "The installed ifc CLI does not support non-interactive pushes ('ifc push --json'). Set 'ifc-version' to a release that does."
     return 1
   fi

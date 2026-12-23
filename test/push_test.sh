@@ -28,6 +28,7 @@ setup() {
   export STUB_EXCHANGE_MESSAGE="no trust matches: ref refs/heads/feature does not match refs/heads/main"
   export IFC_EXCHANGE_RETRY_DELAY=0
   export STUB_OLD_CLI=""
+  export STUB_LONG_HELP=""
   export ACTIONS_ID_TOKEN_REQUEST_URL="https://token.example/req?api-version=2.0"
   export ACTIONS_ID_TOKEN_REQUEST_TOKEN="request-token"
   export INPUT_HUB_URL="https://ifc7.dev/"
@@ -43,6 +44,11 @@ setup() {
 #!/usr/bin/env bash
 if [[ "$1 ${2:-}" == "push --help" ]]; then
   [[ -n "$STUB_OLD_CLI" ]] && echo "Usage: ifc push [ref]" || echo "      --json   print results as JSON"
+  # Far more than a pipe holds, so a reader that stops at the match makes this stub fail.
+  if [[ -n "$STUB_LONG_HELP" ]]; then
+    yes 'more help' | head -n 100000
+    exit
+  fi
   exit 0
 fi
 printf 'ifc %s | token=%s hub=%s\n' "$*" "${IFC_TOKEN:-}" "${IFC_HUB_URL:-}" >>"$STUB_LOG"
@@ -260,6 +266,12 @@ run
 check "exits non-zero" [ "$status" -ne 0 ]
 check "explains version requirement" contains "$out" "does not support non-interactive pushes"
 check "does not call curl" not_contains "$(cat "$STUB_LOG")" "curl"
+
+test_case "help output that continues after --json is still recognised"
+export STUB_LONG_HELP=1
+run
+check "exits 0" [ "$status" -eq 0 ]
+check "pushes" contains "$(cat "$STUB_LOG")" "ifc push --non-interactive --json"
 
 test_case "annotations point at ifc.yaml in the working directory"
 export INPUT_WORKING_DIRECTORY="services/api/"
