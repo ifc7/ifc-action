@@ -44,6 +44,7 @@ setup() {
   export STUB_LINT_RESULT="$lint_result"
   export STUB_LINT_EXIT=3
   export STUB_OLD_CLI=""
+  export STUB_LONG_HELP=""
   export IFC_EXCHANGE_RETRY_DELAY=0
   export ACTIONS_ID_TOKEN_REQUEST_URL="https://token.example/req?api-version=2.0"
   export ACTIONS_ID_TOKEN_REQUEST_TOKEN="request-token"
@@ -59,6 +60,11 @@ setup() {
 #!/usr/bin/env bash
 if [[ "$1 ${2:-}" == "lint --help" ]]; then
   [[ -n "$STUB_OLD_CLI" ]] && echo "  -v, --verbose" || echo "      --gate string   evaluate the hub's gates"
+  # Far more than a pipe holds, so a reader that stops at the match makes this stub fail.
+  if [[ -n "$STUB_LONG_HELP" ]]; then
+    yes 'more help' | head -n 100000
+    exit
+  fi
   exit 0
 fi
 printf 'ifc %s | token=%s hub=%s\n' "$*" "${IFC_TOKEN:-}" "${IFC_HUB_URL:-}" >>"$STUB_LOG"
@@ -217,6 +223,12 @@ run
 check "exits non-zero" [ "$status" -ne 0 ]
 check "explains the version" contains "$out" "does not support governance gates"
 check "does not call curl" not_contains "$(cat "$STUB_LOG")" "curl"
+
+test_case "help output that continues after --gate is still recognised"
+export STUB_LONG_HELP=1 STUB_LINT_RESULT="$passed_result" STUB_LINT_EXIT=0
+run
+check "exits 0" [ "$status" -eq 0 ]
+check "runs ifc lint" contains "$(cat "$STUB_LOG")" "ifc lint --json --gate push"
 
 test_case "other lint failures keep their exit code"
 export STUB_LINT_EXIT=1
