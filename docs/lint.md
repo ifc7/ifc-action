@@ -89,7 +89,7 @@ With `gate: ""` the action needs no token. It lints with the built-in ruleset, o
 | `new-only` | `false` | With `fail-on`, count only findings that aren't in the baseline. |
 | `strict` | `false` | Fail on advisory gates too. |
 | `annotations` | `warn` | Lowest finding severity to annotate (`error`, `warn`, `info`, `hint`), or `none`. Gate failures are always annotated. |
-| `ifc-version` | `latest` | Release of the `ifc` CLI to install. Needs `v0.0.3` or later. |
+| `ifc-version` | `latest` | Release of the `ifc` CLI to install. Needs `v0.0.5` or later. |
 | `hub-url` | `https://ifc7.dev` | Base URL of the ifc7 hub. |
 | `audience` | host of `hub-url` | Audience requested for the GitHub OIDC token. |
 
@@ -109,4 +109,4 @@ With `gate: ""` the action needs no token. It lints with the built-in ruleset, o
 3. Runs `ifc lint --json` with the flags from the inputs in `working-directory`. See `ifc lint --help` for what each flag does.
 4. Turns the report into annotations, the `passed` and `result` outputs and a job summary.
 
-The job fails with exit status 2 when a gate blocks, and 1 when an interface couldn't be linted (for example an owned interface without a `ref` while the hub's gates are on).
+The job fails with the exit status of `ifc lint`: 3 when a gate blocks, and another non-zero status when an interface couldn't be linted, such as 1 for an owned interface without a `ref` while the hub's gates are on. `ifc --help` lists them all.

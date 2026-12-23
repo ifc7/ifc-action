@@ -55,7 +55,7 @@ inputs:
     description: Name or ID of the agent to act as. Only needed when several of the organization's agents trust this workflow.
     default: ""
   ifc-version:
-    description: Release of the ifc CLI to install (a tag such as v0.0.3, or "latest").
+    description: Release of the ifc CLI to install (a tag such as v0.0.5, or "latest"). Needs v0.0.5 or later.
     default: latest
   hub-url:
     description: Base URL of the ifc7 hub.
